@@ -13,8 +13,8 @@ def trips(request):
         .annotate(
             days_count=Count("days", distinct=True),
             events_count=Count(
-                "events",
-                filter=Q(events__is_cancelled=False),
+                "days__events",
+                filter=Q(days__events__is_cancelled=False),
                 distinct=True,
             ),
         )
