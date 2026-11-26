@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}День {{ day.date|date:"d.m.Y" }} — TravelPlan{% endblock %}
+
+{% block content %}
+<h1>День: {{ day.date|date:"d.m.Y" }}</h1>
+<p>Поездка:
+    <a href="{% url 'trips:detail' day.trip.id %}">{{ day.trip.title }}</a>
+    ({{ day.trip.destination }})
+</p>
+{% if day.notes %}<p>Заметки: {{ day.notes }}</p>{% endif %}
+
+<h2 class="h4">Мероприятия дня</h2>
+{% for event in events %}
+<article class="card mb-2">
+    <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+            <a href="{% url 'events:detail' event.id %}" class="fw-semibold">
+                {{ event.start_time|time:"H:i" }} — {{ event.title }}
+            </a>
+            {% if event.place %}· {{ event.place }}{% endif %}
+        </div>
+        {% include "events/includes/event_status.html" with event=event %}
+    </div>
+</article>
+{% empty %}
+<p>В этот день нет запланированных мероприятий.</p>
+{% endfor %}
+
+<a href="{% url 'events:create' %}" class="btn btn-primary mt-2">
+    Добавить мероприятие
+</a>
+<a href="{% url 'trips:detail' day.trip.id %}" class="btn btn-outline-secondary mt-2">
+    ← к поездке
+</a>
+{% endblock %}

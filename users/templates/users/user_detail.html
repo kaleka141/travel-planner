@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.name }} — TravelPlan{% endblock %}
+
+{% block content %}
+<h1>{{ user.name }}</h1>
+<p>Электронная почта: {{ user.email }}</p>
+<p>Всего поездок: {{ user.trips_count }}</p>
+
+<h2 class="h4">Поездки пользователя</h2>
+{% for trip in trips %}
+<article class="card mb-2">
+    <div class="card-body">
+        <a href="{% url 'trips:detail' trip.id %}" class="fw-semibold">
+            {{ trip.title }}
+        </a>
+        — {{ trip.destination }},
+        {{ trip.start_date|date:"d.m.Y" }} — {{ trip.end_date|date:"d.m.Y" }}
+    </div>
+</article>
+{% empty %}
+<p>У пользователя пока нет поездок.</p>
+{% endfor %}
+
+<a href="{% url 'users:list' %}" class="btn btn-outline-secondary mt-3">
+    ← к списку пользователей
+</a>
+{% endblock %}

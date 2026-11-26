@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Поездки — TravelPlan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Поездки</h1>
+    <a href="{% url 'trips:create' %}" class="btn btn-primary">
+        Добавить поездку
+    </a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="q" class="form-control"
+               placeholder="Название или направление"
+               value="{{ query }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Найти</button>
+        <a href="{% url 'trips:list' %}" class="btn btn-outline-secondary">Сбросить</a>
+    </div>
+</form>
+
+<p>Всего поездок: {{ trips|length }}</p>
+
+{% for trip in trips %}
+<article class="card trip-card mb-3">
+    <div class="card-body">
+        <h2 class="card-title h5">
+            <a href="{% url 'trips:detail' trip.id %}">
+                {{ trip.title|default:"Без названия" }}
+            </a>
+        </h2>
+        <p class="card-text mb-1">Направление: {{ trip.destination }}</p>
+        <p class="card-text mb-1">
+            {{ trip.start_date|date:"d.m.Y" }} — {{ trip.end_date|date:"d.m.Y" }}
+        </p>
+        <p class="card-text mb-1">Пользователь: {{ trip.user.name }}</p>
+        <p class="card-text text-muted">
+            Дней: {{ trip.days_count }} · Активных мероприятий: {{ trip.events_count }}
+        </p>
+    </div>
+</article>
+{% empty %}
+<p>Поездки не найдены.</p>
+{% endfor %}
+{% endblock %}

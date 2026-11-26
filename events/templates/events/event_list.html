@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Мероприятия — TravelPlan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Мероприятия</h1>
+    <a href="{% url 'events:create' %}" class="btn btn-primary">
+        Добавить мероприятие
+    </a>
+</div>
+
+<form method="get" class="booking-filter-form">
+    <div class="filter-field">{{ form.trip.label_tag }} {{ form.trip }}</div>
+    <div class="filter-field">{{ form.day.label_tag }} {{ form.day }}</div>
+    <div class="filter-field">{{ form.query.label_tag }} {{ form.query }}</div>
+    <div class="filter-field">{{ form.sort.label_tag }} {{ form.sort }}</div>
+    <button type="submit" class="btn btn-primary">Применить фильтры</button>
+    <a href="{% url 'events:list' %}" class="btn btn-outline-secondary">Сбросить</a>
+    {% if error %}
+    <div class="alert alert-danger w-100">{{ error }}</div>
+    {% endif %}
+    {% for field in form %}
+        {% for err in field.errors %}
+        <div class="text-danger w-100">{{ err }}</div>
+        {% endfor %}
+    {% endfor %}
+</form>
+
+{% for event in events %}
+<article class="card mb-2">
+    <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+            <a href="{% url 'events:detail' event.id %}" class="fw-semibold">
+                {{ event.title }}
+            </a>
+            <div class="text-muted small">
+                {{ event.trip_title }} · {{ event.day_date|date:"d.m.Y" }}
+                · {{ event.start_time|time:"H:i" }}
+                {% if event.place %}· {{ event.place }}{% endif %}
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'events:update' event.id %}"
+               class="btn btn-sm btn-warning">Редактировать</a>
+            <form method="post"
+                  action="{% url 'events:cancel' event.id %}"
+                  class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">Отменить</button>
+            </form>
+        </div>
+    </div>
+</article>
+{% empty %}
+<p>Активных мероприятий не найдено.</p>
+{% endfor %}
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-3">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link"
+               href="{% querystring page=page_obj.previous_page_number %}">Назад</a>
+        </li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+            <a class="page-link" href="{% querystring page=num %}">{{ num }}</a>
+        </li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link"
+               href="{% querystring page=page_obj.next_page_number %}">Вперёд</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

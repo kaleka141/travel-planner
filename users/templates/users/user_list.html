@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи — TravelPlan{% endblock %}
+
+{% block content %}
+<h1>Пользователи</h1>
+<table class="table table-striped">
+    <thead>
+    <tr><th>ID</th><th>Имя</th><th>Электронная почта</th><th>Поездок</th></tr>
+    </thead>
+    <tbody>
+    {% for user in users %}
+    <tr>
+        <td>{{ user.id }}</td>
+        <td><a href="{% url 'users:detail' user.id %}">{{ user.name }}</a></td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.trips_count }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">Пользователи не найдены.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
