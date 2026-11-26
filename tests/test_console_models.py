@@ -4,8 +4,8 @@ from datetime import date, time
 from models import Day, Event, Trip, User
 from models.days import add_day, days_of_trip, free_days
 from models.events import cancel_event, create_event, is_time_available
-from models.trips import add_trip, find_trip, sort_trips
-from models.users import add_user, find_user
+from models.trips import find_trip, sort_trips
+from models.users import find_user
 
 
 def make_user() -> User:

@@ -97,4 +97,5 @@ def show_events(events: List[Event]) -> None:
         print("Мероприятия не найдены.")
         return
     for event in sorted(events, key=lambda e: (e.start_time, e.id)):
-        print(f"  {event.id}. {event}" + (f" — {event.place}" if event.place else ""))
+        place = f" — {event.place}" if event.place else ""
+        print(f"  {event.id}. {event}{place}")

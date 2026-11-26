@@ -51,10 +51,13 @@ class Event(models.Model):
         self.save(update_fields=["is_cancelled"])
 
     def __str__(self):
-        return (
-            f"{self.title} — {self.day.date:%d.%m.%Y} "
-            f"{self.start_time:%H:%M}"
-        )
+        date = self.day.date
+        if hasattr(date, "strftime"):
+            date = date.strftime("%d.%m.%Y")
+        start_time = self.start_time
+        if hasattr(start_time, "strftime"):
+            start_time = start_time.strftime("%H:%M")
+        return f"{self.title} — {date} {start_time}"
 
     class Meta:
         ordering = ["day__date", "start_time", "pk"]

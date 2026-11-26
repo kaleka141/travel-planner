@@ -3,6 +3,8 @@ from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from trips.models import Trip
+
 from .forms import EventFilterForm, EventForm
 from .models import Event
 
@@ -88,8 +90,8 @@ def statistics(request):
         Trip.objects
         .annotate(
             events_count=Count(
-                "events",
-                filter=Q(events__is_cancelled=False),
+                "days__events",
+                filter=Q(days__events__is_cancelled=False),
             ),
             trip_title=F("title"),
         )

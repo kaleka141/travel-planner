@@ -9,8 +9,7 @@ from models import Day, Event, Trip, User
 from models.days import add_day, days_of_trip, free_days, show_days
 from models.events import create_event, cancel_event, show_events
 from models.trips import add_trip, find_trip, find_trip_by_id, show_trips
-from models.users import User as UserModel
-from models.users import add_user, find_user, find_user_by_id, show_users
+from models.users import add_user, find_user_by_id, show_users
 import storage
 from utils import input_date, input_int, input_str, input_time
 
