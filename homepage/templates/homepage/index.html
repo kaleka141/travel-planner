@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — TravelPlan{% endblock %}
+
+{% block content %}
+<h1 class="display-4">TravelPlan</h1>
+<p class="lead">Сервис хранения планов поездок.</p>
+<p>Пользователь создаёт поездку, распределяет её по дням и планирует
+   мероприятия на каждый день.</p>
+<a href="{% url 'trips:list' %}" class="btn btn-primary me-2">Поездки</a>
+<a href="{% url 'events:list' %}" class="btn btn-secondary">Мероприятия</a>
+{% endblock %}
