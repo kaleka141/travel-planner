@@ -4,7 +4,7 @@
     "day_id": 1,
     "title": "Поезд на Роза Хутор",
     "place": "Роза Хутор",
-    "start_time": "10:00",
+    "start_time": "10:00:00",
     "is_cancelled": false
   },
   {
@@ -12,7 +12,7 @@
     "day_id": 2,
     "title": "Пляжный отдых",
     "place": "Пляж Ривьера",
-    "start_time": "11:00",
+    "start_time": "11:00:00",
     "is_cancelled": false
   },
   {
@@ -20,7 +20,7 @@
     "day_id": 3,
     "title": "Экскурсия по Олимпийскому парку",
     "place": "Олимпийский парк",
-    "start_time": "12:00",
+    "start_time": "12:00:00",
     "is_cancelled": false
   },
   {
@@ -28,7 +28,7 @@
     "day_id": 3,
     "title": "Вечерний променад",
     "place": "Набережная",
-    "start_time": "19:00",
+    "start_time": "19:00:00",
     "is_cancelled": true
   },
   {
@@ -36,7 +36,7 @@
     "day_id": 4,
     "title": "Канатная дорога",
     "place": "Газпром",
-    "start_time": "09:30",
+    "start_time": "09:30:00",
     "is_cancelled": false
   },
   {
@@ -44,7 +44,7 @@
     "day_id": 5,
     "title": "Экскурсия по Кремлю",
     "place": "Казанский кремль",
-    "start_time": "10:00",
+    "start_time": "10:00:00",
     "is_cancelled": false
   },
   {
@@ -52,7 +52,7 @@
     "day_id": 6,
     "title": "Поездка на Свияжск",
     "place": "Свияжск",
-    "start_time": "10:00",
+    "start_time": "10:00:00",
     "is_cancelled": false
   },
   {
@@ -60,7 +60,7 @@
     "day_id": 7,
     "title": "Прогулка по Суздалю",
     "place": "Суздаль",
-    "start_time": "10:00",
+    "start_time": "10:00:00",
     "is_cancelled": false
   },
   {
@@ -68,7 +68,7 @@
     "day_id": 8,
     "title": "Золотые ворота",
     "place": "Владимир",
-    "start_time": "10:00",
+    "start_time": "10:00:00",
     "is_cancelled": false
   },
   {
@@ -76,7 +76,7 @@
     "day_id": 8,
     "title": "Ужин в ресторане",
     "place": "Центр",
-    "start_time": "19:00",
+    "start_time": "19:00:00",
     "is_cancelled": true
   }
 ]
