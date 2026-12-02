@@ -1,15 +1,20 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from mixins import DataMixin
+from mixins import DataMixin, OwnerOrAnonymousMixin
 
 from .forms import TripForm
 from .models import Trip
 
 
 class TripListView(DataMixin, ListView):
-    """Список поездок с поиском по названию и направлению."""
+    """Список поездок с поиском по названию и направлению.
+
+    Авторизованный пользователь видит только свои поездки;
+    группа «Менеджеры» (разрешение can_view_all_trips) — все.
+    """
 
     model = Trip
     template_name = "trips/trip_list.html"
@@ -30,6 +35,11 @@ class TripListView(DataMixin, ListView):
             )
             .order_by("start_date", "id")
         )
+        user = self.request.user
+        if user.is_authenticated and not user.has_perm(
+            "trips.can_view_all_trips",
+        ):
+            trips_qs = trips_qs.filter(user=user)
         query = self.request.GET.get("q", "").strip()
         if query:
             trips_qs = trips_qs.filter(
@@ -43,7 +53,7 @@ class TripListView(DataMixin, ListView):
         return context
 
 
-class TripDetailView(DataMixin, DetailView):
+class TripDetailView(OwnerOrAnonymousMixin, DataMixin, DetailView):
     """Карточка поездки со списком дней и количеством мероприятий."""
 
     model = Trip
@@ -51,6 +61,7 @@ class TripDetailView(DataMixin, DetailView):
     context_object_name = "trip"
     pk_url_kwarg = "trip_id"
     title = "Поездка"
+    owner_path = "user"
 
     def get_queryset(self):
         return Trip.objects.select_related("user")
@@ -70,8 +81,11 @@ class TripDetailView(DataMixin, DetailView):
         return context
 
 
-class TripCreateView(DataMixin, CreateView):
-    """Создание поездки с загрузкой фото."""
+class TripCreateView(LoginRequiredMixin, DataMixin, CreateView):
+    """Создание поездки с загрузкой фото.
+
+    Владелец назначается на стороне сервера (ПР14).
+    """
 
     model = Trip
     form_class = TripForm
@@ -85,12 +99,18 @@ class TripCreateView(DataMixin, CreateView):
         kwargs["files"] = self.request.FILES
         return kwargs
 
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
+
     def get_success_url(self):
         return reverse_lazy("trips:list")
 
 
-class TripUpdateView(DataMixin, UpdateView):
-    """Редактирование поездки с загрузкой фото."""
+class TripUpdateView(
+    LoginRequiredMixin, OwnerOrAnonymousMixin, DataMixin, UpdateView,
+):
+    """Редактирование поездки: только владельцем."""
 
     model = Trip
     form_class = TripForm
@@ -98,6 +118,7 @@ class TripUpdateView(DataMixin, UpdateView):
     context_object_name = "trip"
     pk_url_kwarg = "trip_id"
     title = "Редактирование поездки"
+    owner_path = "user"
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

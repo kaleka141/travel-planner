@@ -42,3 +42,8 @@ class Trip(models.Model):
         ordering = ["start_date", "pk"]
         verbose_name = "Поездка"
         verbose_name_plural = "Поездки"
+        # Пользовательское разрешение (ПР14): управляется через группу
+        # «Менеджеры», создание группы — в миграции users.0002.
+        permissions = [
+            ("can_view_all_trips", "Может видеть поездки всех пользователей"),
+        ]

@@ -40,5 +40,7 @@
 {% endfor %}
 
 <a href="{% url 'trips:list' %}" class="btn btn-outline-secondary mt-3">← к списку поездок</a>
+{% if user.is_authenticated and user == trip.user %}
 <a href="{% url 'trips:update' trip.id %}" class="btn btn-warning mt-3">Редактировать</a>
+{% endif %}
 {% endblock %}

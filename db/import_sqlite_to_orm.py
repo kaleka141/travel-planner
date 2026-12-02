@@ -55,13 +55,20 @@ def main():
 
     with transaction.atomic():
         for row in users:
-            User.objects.update_or_create(
+            # Логин формируется из локальной части почты (ПР14):
+            # ivan@example.com -> ivan.
+            username = row["email"].split("@")[0]
+            user, _ = User.objects.update_or_create(
                 pk=row["id"],
                 defaults={
+                    "username": username,
                     "name": row["name"],
                     "email": row["email"],
                 },
             )
+            # Демо-пароль для проверки пользовательских сценариев.
+            user.set_password("travel123")
+            user.save()
 
         for row in trips:
             Trip.objects.update_or_create(

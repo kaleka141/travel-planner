@@ -9,6 +9,18 @@ from .models import Event
 class EventFilterForm(forms.Form):
     """Форма фильтрации и сортировки списка мероприятий."""
 
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Авторизованному пользователю доступны в фильтрах
+        # только его собственные поездки (ПР14).
+        if user is not None and user.is_authenticated:
+            self.fields["trip"].queryset = Trip.objects.filter(
+                user=user,
+            ).order_by("start_date")
+            self.fields["day"].queryset = Day.objects.filter(
+                trip__user=user,
+            ).select_related("trip").order_by("date")
+
     trip = forms.ModelChoiceField(
         queryset=Trip.objects.order_by("start_date"),
         required=False,
@@ -44,6 +56,15 @@ class EventFilterForm(forms.Form):
 
 class EventForm(forms.ModelForm):
     """Форма создания и редактирования мероприятия."""
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Авторизованному пользователю доступны только дни
+        # его собственных поездок (ПР14).
+        if user is not None and user.is_authenticated:
+            self.fields["day"].queryset = Day.objects.filter(
+                trip__user=user,
+            ).select_related("trip").order_by("date")
 
     class Meta:
         model = Event

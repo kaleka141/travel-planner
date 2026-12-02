@@ -98,6 +98,20 @@ python manage.py runserver
 | ПР9 | Переход на Django ORM | модели в `*/models.py`, миграции, `db/import_sqlite_to_orm.py` |
 | ПР10 | Административная панель | `*/admin.py` |
 | ПР11 | Формы Django | `*/forms.py`, представления создания/редактирования/отмены |
+| ПР13 | Классовые представления (CBV) | `TemplateView`, `ListView` (пагинация, `{% querystring %}`), `DetailView`, `CreateView`, `UpdateView`; примесь `mixins.DataMixin` |
+| ПР14 | Пользователи и доступ | `users.User` на основе `AbstractUser`, регистрация, профиль, вход/выход, смена и восстановление пароля (файловый почтовый бэкенд, `sent_emails/`), `LoginRequiredMixin`, проверка владельца, группа «Менеджеры» и пользовательское разрешение `can_view_all_trips` |
+
+## Учётные записи для проверки (ПР14)
+
+- `admin` / `admin123` — суперпользователь (админка);
+- `ivan` / `travel123` — демо-пользователь (поездка «Париж»);
+- `anna` / `travel123` — демо-пользователь (поездка «Токио»);
+- `olga` / `travel123` — демо-пользователь (поездка «Казань»);
+- `manager` / `manager123` — входит в группу «Менеджеры»
+  (разрешение `trips.can_view_all_trips` — видит все поездки).
+
+Письма (восстановление пароля) складываются в каталог `sent_emails/`
+(файловый почтовый бэкенд), он исключён из Git.
 
 ## Консольная версия (ПР1–ПР3)
 
@@ -125,7 +139,7 @@ JOIN, GROUP BY, HAVING, LIMIT/OFFSET).
 python manage.py check
 python manage.py showmigrations
 pytest -v
-flake8 . --extend-exclude=venv
+flake8 .
 ```
 
 ## Структура проекта

@@ -9,7 +9,6 @@ class TripForm(forms.ModelForm):
     class Meta:
         model = Trip
         fields = [
-            "user",
             "title",
             "destination",
             "start_date",
@@ -18,7 +17,6 @@ class TripForm(forms.ModelForm):
             "image",
         ]
         labels = {
-            "user": "Пользователь",
             "title": "Название поездки",
             "destination": "Направление",
             "start_date": "Дата начала",
@@ -35,7 +33,6 @@ class TripForm(forms.ModelForm):
                 attrs={"type": "date", "class": "form-control"}),
             "description": forms.Textarea(
                 attrs={"class": "form-control", "rows": 4}),
-            "user": forms.Select(attrs={"class": "form-select"}),
         }
 
     def clean(self):

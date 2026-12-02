@@ -1,10 +1,13 @@
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from mixins import DataMixin
+from mixins import DataMixin, OwnerOrAnonymousMixin
 from trips.models import Trip
 
 from .forms import EventFilterForm, EventForm
@@ -31,7 +34,11 @@ def _is_busy(day, start_time, exclude_pk=None):
 
 
 class EventListView(DataMixin, ListView):
-    """Список активных мероприятий с фильтрацией, сортировкой и пагинацией."""
+    """Список активных мероприятий с фильтрацией, сортировкой и пагинацией.
+
+    Авторизованный пользователь видит мероприятия только
+    своих поездок; менеджеры (can_view_all_trips) — все.
+    """
 
     model = Event
     template_name = "events/event_list.html"
@@ -41,11 +48,18 @@ class EventListView(DataMixin, ListView):
 
     def setup(self, request, *args, **kwargs):
         super().setup(request, *args, **kwargs)
-        self.filter_form = EventFilterForm(request.GET or None)
+        self.filter_form = EventFilterForm(
+            request.GET or None, user=request.user,
+        )
         self.sort = "date"
 
     def get_queryset(self):
         events_qs = Event.objects.active()
+        user = self.request.user
+        if user.is_authenticated and not user.has_perm(
+            "trips.can_view_all_trips",
+        ):
+            events_qs = events_qs.filter(day__trip__user=user)
         if self.filter_form.is_bound and self.filter_form.is_valid():
             trip = self.filter_form.cleaned_data.get("trip")
             day = self.filter_form.cleaned_data.get("day")
@@ -92,7 +106,7 @@ class EventListView(DataMixin, ListView):
         return context
 
 
-class EventDetailView(DataMixin, DetailView):
+class EventDetailView(OwnerOrAnonymousMixin, DataMixin, DetailView):
     """Карточка мероприятия."""
 
     model = Event
@@ -100,22 +114,34 @@ class EventDetailView(DataMixin, DetailView):
     context_object_name = "event"
     pk_url_kwarg = "event_id"
     title = "Мероприятие"
+    owner_path = "day.trip.user"
 
     def get_queryset(self):
         return Event.objects.select_related("day__trip__user")
 
 
-class EventCreateView(DataMixin, CreateView):
-    """Создание мероприятия с проверкой занятости времени."""
+class EventCreateView(LoginRequiredMixin, DataMixin, CreateView):
+    """Создание мероприятия с проверкой занятости времени.
+
+    Проверка принадлежности дня текущему пользователю — на
+    стороне сервера (ПР14).
+    """
 
     model = Event
     form_class = EventForm
     template_name = "events/event_form.html"
     title = "Новое мероприятие"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
     def form_valid(self, form):
         day = form.cleaned_data["day"]
         start_time = form.cleaned_data["start_time"]
+        if day.trip.user != self.request.user:
+            raise PermissionDenied
         # В одно время не может быть двух активных мероприятий
         # одного дня; отменённые не блокируют.
         if _is_busy(day, start_time):
@@ -127,7 +153,9 @@ class EventCreateView(DataMixin, CreateView):
         return reverse_lazy("events:list")
 
 
-class EventUpdateView(DataMixin, UpdateView):
+class EventUpdateView(
+    LoginRequiredMixin, OwnerOrAnonymousMixin, DataMixin, UpdateView,
+):
     """Редактирование мероприятия; редактируемое исключается из проверки."""
 
     model = Event
@@ -136,13 +164,21 @@ class EventUpdateView(DataMixin, UpdateView):
     context_object_name = "event"
     pk_url_kwarg = "event_id"
     title = "Редактирование мероприятия"
+    owner_path = "day.trip.user"
 
     def get_queryset(self):
         return Event.objects.select_related("day__trip__user")
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
     def form_valid(self, form):
         day = form.cleaned_data["day"]
         start_time = form.cleaned_data["start_time"]
+        if day.trip.user != self.request.user:
+            raise PermissionDenied
         # Исключаем редактируемое мероприятие из проверки занятости.
         if _is_busy(day, start_time, exclude_pk=self.object.pk):
             form.add_error(None, BUSY_TIME_ERROR)
@@ -177,9 +213,14 @@ def statistics(request):
     )
 
 
+@login_required
 @require_POST
 def event_cancel(request, event_id):
-    """Отмена мероприятия через POST-запрос."""
+    """Отмена мероприятия через POST-запрос: только владельцем."""
     event = get_object_or_404(Event.objects.active(), pk=event_id)
+    if event.day.trip.user != request.user and not request.user.has_perm(
+        "trips.can_view_all_trips",
+    ):
+        raise PermissionDenied
     event.cancel()
     return redirect("events:list")

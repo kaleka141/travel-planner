@@ -98,6 +98,18 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Пользовательская модель на основе AbstractUser (ПР14)
+AUTH_USER_MODEL = "users.User"
+
+# Аутентификация: вход/выход и работа с паролем (ПР14)
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "homepage:index"
+LOGOUT_REDIRECT_URL = "homepage:index"
+
+# Почтовый бэкенд: письма складываются в каталог sent_emails/ (ПР14)
+EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
+
 # Django Debug Toolbar (ПР10): анализ SQL-запросов ORM.
 # Установите: pip install django-debug-toolbar
 try:

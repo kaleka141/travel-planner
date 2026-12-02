@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация завершена — TravelPlan{% endblock %}
+
+{% block content %}
+<h1>Регистрация завершена</h1>
+<p class="alert alert-success">Учётная запись создана. Теперь можно войти
+   в систему с указанными логином и паролем.</p>
+<a href="{% url 'login' %}" class="btn btn-primary">Войти</a>
+{% endblock %}
